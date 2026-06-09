@@ -1,0 +1,33 @@
+/* Supplemental utilities not provided by the protected index.css */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity var(--dur-slow) var(--ease-entrance),
+    transform var(--dur-slow) var(--ease-entrance);
+  will-change: opacity, transform;
+}
+.reveal.in-view {
+  opacity: 1;
+  transform: none;
+}
+
+.hover-lift {
+  transition: transform var(--dur-base) var(--ease-hover),
+    box-shadow var(--dur-base) var(--ease-hover);
+}
+.hover-lift:hover {
+  transform: translateY(-3px);
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}

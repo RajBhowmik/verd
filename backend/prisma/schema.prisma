@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String              @id @default(cuid())
+  email         String              @unique
+  passwordHash  String
+  name          String
+  role          String              @default("shopper")
+  createdAt     DateTime            @default(now())
+  brands        Brand[]
+  quizResults   QuizResult[]
+  registrations EventRegistration[]
+}
+
+model Brand {
+  id          String    @id @default(cuid())
+  name        String
+  tagline     String    @default("")
+  story       String    @default("")
+  founderName String    @default("")
+  heroSku     String    @default("")
+  imageSeed   String    @default("verde-brand")
+  createdAt   DateTime  @default(now())
+  user        User?     @relation(fields: [userId], references: [id])
+  userId      String?
+  products    Product[]
+  orders      Order[]
+  reports     Report[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @default("")
+  price       Float    @default(0)
+  skinTypes   String[]
+  concerns    String[]
+  imageSeed   String   @default("verde-product")
+  createdAt   DateTime @default(now())
+  brand       Brand    @relation(fields: [brandId], references: [id])
+  brandId     String
+  orders      Order[]
+}
+
+model QuizResult {
+  id        String   @id @default(cuid())
+  email     String
+  skinType  String
+  concerns  String[]
+  answers   Json
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id])
+  userId    String?
+}
+
+model Order {
+  id        String   @id @default(cuid())
+  units     Int      @default(1)
+  revenue   Float    @default(0)
+  skinType  String   @default("combination")
+  repeat    Boolean  @default(false)
+  abandoned Boolean  @default(false)
+  createdAt DateTime @default(now())
+  brand     Brand    @relation(fields: [brandId], references: [id])
+  brandId   String
+  product   Product  @relation(fields: [productId], references: [id])
+  productId String
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  quarter   String
+  title     String
+  summary   String   @default("")
+  locked    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  brand     Brand    @relation(fields: [brandId], references: [id])
+  brandId   String
+}
+
+model PopupEvent {
+  id            String              @id @default(cuid())
+  metro         String
+  venue         String
+  date          DateTime
+  fee           Float               @default(500)
+  posStatus     String              @default("ready")
+  createdAt     DateTime            @default(now())
+  registrations EventRegistration[]
+}
+
+model EventRegistration {
+  id        String     @id @default(cuid())
+  status    String     @default("confirmed")
+  createdAt DateTime   @default(now())
+  event     PopupEvent @relation(fields: [eventId], references: [id])
+  eventId   String
+  user      User       @relation(fields: [userId], references: [id])
+  userId    String
+}
+
+model Application {
+  id             String   @id @default(cuid())
+  brandName      String
+  founderName    String
+  email          String
+  heroSku        String   @default("")
+  monthlyRevenue String   @default("")
+  status         String   @default("submitted")
+  createdAt      DateTime @default(now())
+}
